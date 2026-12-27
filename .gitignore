@@ -1,6 +1,16 @@
+# Python
 venv/
-.venv/
 __pycache__/
 *.pyc
+
+# Local database
+securewatch.db
+
+# Network capture data
+dns_traffic.csv
+
+# Generated reports
+security_alerts.csv
+
+# Environment secrets
 .env
-.vscode/
