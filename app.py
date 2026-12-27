@@ -3,6 +3,8 @@ import pandas as pd
 from pathlib import Path
 import re
 
+from ai_analyzer import analyze_login_logs, analyze_dns_traffic
+
 # ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
@@ -67,6 +69,7 @@ page = st.sidebar.radio(
         "Login Analytics",
         "Threat Detection",
         "Network Monitoring",
+        "AI Security Analysis",
         "Reports"
     ]
 )
@@ -75,7 +78,8 @@ st.sidebar.divider()
 st.sidebar.markdown("**System Information**")
 st.sidebar.success("Monitoring System Active")
 st.sidebar.caption("Login Dataset: Synthetic Records")
-st.sidebar.caption("Network Dataset: Wireshark CSV")
+st.sidebar.caption("Network Dataset: Demo DNS Records")
+st.sidebar.caption("ML Engine: Scikit-learn")
 
 # ---------------- LOAD LOGIN DATA ----------------
 
@@ -223,7 +227,8 @@ if network_path.exists() and network_path.stat().st_size > 0:
         else:
             network_df["Length"] = pd.to_numeric(
                 network_df["Length"], errors="coerce"
-            )
+            ).fillna(0)
+
             network_df["Info"] = (
                 network_df["Info"].fillna("").astype(str)
             )
@@ -379,7 +384,7 @@ elif page == "Threat Detection":
 elif page == "Network Monitoring":
 
     st.subheader("🌐 Network Traffic Monitoring")
-    st.caption("Wireshark DNS Traffic Analysis")
+    st.caption("DNS Traffic Analysis")
 
     if network_df.empty:
         st.error(network_error)
@@ -456,8 +461,126 @@ elif page == "Network Monitoring":
     )
 
     st.caption(
-        "Analysis of locally captured network traffic. "
+        "Analysis of locally available network records. "
         "Domain and packet counts are observations, not threat verdicts."
+    )
+
+# ---------------- AI SECURITY ANALYSIS ----------------
+
+elif page == "AI Security Analysis":
+
+    st.subheader("🤖 AI Security Analysis Center")
+    st.caption(
+        "Local Machine Learning | Login and DNS Anomaly Analysis"
+    )
+
+    st.info(
+        "This section uses Scikit-learn Machine Learning to identify "
+        "unusual patterns. Flags are review signals, not proof of an attack."
+    )
+
+    st.divider()
+
+    # LOGIN ML ANALYSIS
+
+    st.subheader("🔐 AI Login Analysis")
+
+    login_ai, login_message = analyze_login_logs(filtered_df)
+
+    st.write(login_message)
+
+    if not login_ai.empty:
+
+        total_flagged = int(login_ai["ML_anomaly"].sum())
+
+        a1, a2, a3 = st.columns(3)
+        a1.metric("IPs Analyzed", len(login_ai))
+        a2.metric("ML Anomalies", total_flagged)
+        a3.metric(
+            "Rule-Based Alerts",
+            int(
+                login_ai["reason"]
+                .eq("Repeated failed login activity")
+                .sum()
+            )
+        )
+
+        st.dataframe(
+            login_ai.sort_values(
+                ["ML_anomaly", "failed_attempts"],
+                ascending=False
+            ),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        login_csv = login_ai.to_csv(index=False).encode("utf-8")
+
+        st.download_button(
+            "⬇️ Download Login ML Report",
+            data=login_csv,
+            file_name="login_ml_report.csv",
+            mime="text/csv"
+        )
+
+    else:
+        st.warning(login_message)
+
+    st.divider()
+
+    # DNS ML ANALYSIS
+
+    st.subheader("🌐 AI DNS Analysis")
+
+    if not network_df.empty:
+
+        dns_ai, dns_message = analyze_dns_traffic(network_df)
+
+        st.write(dns_message)
+
+        if not dns_ai.empty:
+
+            dns_flagged = int(dns_ai["ML_anomaly"].sum())
+
+            d1, d2, d3 = st.columns(3)
+            d1.metric("Domains Analyzed", len(dns_ai))
+            d2.metric("ML Anomalies", dns_flagged)
+            d3.metric(
+                "Total DNS Packets",
+                int(dns_ai["packet_count"].sum())
+            )
+
+            st.dataframe(
+                dns_ai.sort_values(
+                    ["ML_anomaly", "packet_count"],
+                    ascending=False
+                ),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            dns_csv = dns_ai.to_csv(index=False).encode("utf-8")
+
+            st.download_button(
+                "⬇️ Download DNS ML Report",
+                data=dns_csv,
+                file_name="dns_ml_report.csv",
+                mime="text/csv"
+            )
+
+        else:
+            st.warning(dns_message)
+
+    else:
+        st.warning(
+            "DNS analysis unavailable: " + str(network_error)
+        )
+
+    st.divider()
+
+    st.caption(
+        "Model: Isolation Forest | Library: Scikit-learn | "
+        "Analysis type: Local Machine Learning"
     )
 
 # ---------------- REPORTS ----------------
@@ -508,11 +631,35 @@ elif page == "Reports":
             mime="text/csv"
         )
 
+    st.divider()
+    st.subheader("🤖 ML Analysis Reports")
+
+    login_ai, login_message = analyze_login_logs(filtered_df)
+
+    if not login_ai.empty:
+        st.download_button(
+            "⬇️ Download Login ML Report",
+            data=login_ai.to_csv(index=False).encode("utf-8"),
+            file_name="login_ml_report.csv",
+            mime="text/csv"
+        )
+
+    if not network_df.empty:
+        dns_ai, dns_message = analyze_dns_traffic(network_df)
+
+        if not dns_ai.empty:
+            st.download_button(
+                "⬇️ Download DNS ML Report",
+                data=dns_ai.to_csv(index=False).encode("utf-8"),
+                file_name="dns_ml_report.csv",
+                mime="text/csv"
+            )
+
 # ---------------- FOOTER ----------------
 
 st.divider()
 
 st.caption(
     "SecureWatch | Cybersecurity Training Project | "
-    "Synthetic Login Data + Local Network Capture"
+    "Synthetic Login Data + Demo DNS Records + Local ML"
 )
