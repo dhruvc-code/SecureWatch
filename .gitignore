@@ -7,7 +7,7 @@ __pycache__/
 securewatch.db
 
 # Network capture data
-dns_traffic.csv
+
 
 # Generated reports
 security_alerts.csv

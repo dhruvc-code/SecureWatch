@@ -1,0 +1,8 @@
+No.,Time,Delta,Source,Destination,Protocol,Length,Info
+1,10:00:01,0.1,192.168.1.10,8.8.8.8,DNS,74,Standard query A example.com
+2,10:00:02,0.2,192.168.1.10,1.1.1.1,DNS,82,Standard query AAAA example.org
+3,10:00:03,0.3,192.168.1.11,8.8.8.8,DNS,90,Standard query HTTPS example.net
+4,10:00:04,0.4,192.168.1.12,1.1.1.1,DNS,75,Standard query A sample.com
+5,10:00:05,0.5,192.168.1.10,8.8.8.8,DNS,88,Standard query AAAA example.com
+6,10:00:06,0.6,192.168.1.13,1.1.1.1,DNS,80,Standard query A example.org
+7,10:00:07,0.7,192.168.1.11,8.8.8.8,DNS,92,Standard query HTTPS example.com
